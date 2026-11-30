@@ -64,7 +64,8 @@ stick.onButton = { n, down in
     default: break
     }
 }
-stick.onDisconnect = { pointer.releaseAll() }
+stick.onHat = { Keys.hat($0) }
+stick.onDisconnect = { pointer.releaseAll(); Keys.hat(nil) }
 stick.start()
 
 for sig in [SIGINT, SIGTERM] {

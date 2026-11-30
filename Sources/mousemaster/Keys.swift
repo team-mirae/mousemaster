@@ -12,4 +12,14 @@ enum Keys {
         e.flags = held.union([.maskNumericPad, .maskSecondaryFn])
         e.post(tap: .cghidEventTap)
     }
+
+    /// Hat position → arrows held (diagonals hold two). Sends only the changes.
+    private static var hatHeld: Set<CGKeyCode> = []
+    static func hat(_ position: Int?) {
+        let map: [[CGKeyCode]] = [[up], [up, right], [right], [down, right], [down], [down, left], [left], [up, left]]
+        let want = Set(position.map { map[$0] } ?? [])
+        for k in hatHeld.subtracting(want) { arrow(k, down: false) }
+        for k in want.subtracting(hatHeld) { arrow(k, down: true) }
+        hatHeld = want
+    }
 }

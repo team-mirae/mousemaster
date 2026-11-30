@@ -10,6 +10,8 @@ final class Stick {
     /// Normalized deflection, −1…1. +x right, +y toward the user (HID convention: forward is negative).
     var onAxes: ((Double, Double) -> Void)?
     var onButton: ((Int, Bool) -> Void)?
+    /// Hat switch: 0 = up, clockwise to 7 = up-left; nil = centered.
+    var onHat: ((Int?) -> Void)?
     var onDisconnect: (() -> Void)?
     var verbose = false
 
@@ -53,6 +55,8 @@ final class Stick {
             x = normalize(raw, el); onAxes?(x, y)
         case (UInt32(kHIDPage_GenericDesktop), UInt32(kHIDUsage_GD_Y)):
             y = normalize(raw, el); onAxes?(x, y)
+        case (UInt32(kHIDPage_GenericDesktop), UInt32(kHIDUsage_GD_Hatswitch)):
+            onHat?((0...7).contains(raw) ? raw : nil)
         case (UInt32(kHIDPage_Button), _):
             onButton?(Int(usage), raw != 0)
         default:
