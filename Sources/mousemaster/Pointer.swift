@@ -198,7 +198,7 @@ final class Pointer {
         post(down ? .rightMouseDown : .rightMouseUp, .right, clickState: 1)
     }
 
-    /// Extra buttons: CG button number 3 = mouse 4 (back), 4 = mouse 5 (forward).
+    /// Extra buttons: CG button number 2 = middle, 3 = mouse 4 (back), 4 = mouse 5 (forward).
     private var otherDown: Set<Int64> = []
     func other(_ number: Int64, _ down: Bool) {
         guard down != otherDown.contains(number) else { return }

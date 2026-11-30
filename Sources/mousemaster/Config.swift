@@ -32,6 +32,11 @@ struct Config: Codable {
     var buttonPlayPause: Int = 5    // media play/pause
     var buttonBack: Int = 13     // → mouse 4
     var buttonForward: Int = 11  // → mouse 5
+    var buttonArrowUp: Int = 7
+    var buttonArrowRight: Int = 8
+    var buttonArrowDown: Int = 9
+    var buttonArrowLeft: Int = 10
+    var buttonMiddle: Int = 14     // second 4-way pressed in → middle click
     var buttonNudgeUp: Int = 15
     var buttonNudgeRight: Int = 16
     var buttonNudgeDown: Int = 17
