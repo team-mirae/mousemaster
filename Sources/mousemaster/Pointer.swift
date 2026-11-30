@@ -46,7 +46,7 @@ final class Pointer {
         accX = 0; accY = 0
         let t = DispatchSource.makeTimerSource(queue: .main)
         let interval = 1.0 / cfg.rate
-        t.schedule(deadline: .now(), repeating: interval, leeway: .microseconds(500))
+        t.schedule(deadline: .now(), repeating: interval, leeway: .microseconds(50))
         t.setEventHandler { [weak self] in self?.tick() }
         t.resume()
         timer = t

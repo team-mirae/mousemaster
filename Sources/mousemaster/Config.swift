@@ -20,7 +20,7 @@ struct Config: Codable {
     var scrollInvertY: Bool = true
     var scrollInvertX: Bool = true
     /// Motion update rate in Hz.
-    var rate: Double = 240
+    var rate: Double = 1000
     var invertX: Bool = false
     var invertY: Bool = false
 
