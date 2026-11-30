@@ -1,0 +1,69 @@
+import AppKit
+import ApplicationServices
+
+let usage = """
+mousemaster — AVA Base as a pointing stick
+
+  mousemaster            run the driver (foreground)
+  mousemaster -v         run, logging every HID value
+  mousemaster install    install binary + LaunchAgent (starts at login)
+  mousemaster uninstall  remove the LaunchAgent and binary
+  mousemaster config     print the effective config
+
+Config: \(Config.path.path)
+"""
+
+var signalSources: [DispatchSourceSignal] = []
+let args = Array(CommandLine.arguments.dropFirst())
+switch args.first {
+case "install": Installer.install(); exit(0)
+case "uninstall": Installer.uninstall(); exit(0)
+case "config":
+    let enc = JSONEncoder(); enc.outputFormatting = [.prettyPrinted, .sortedKeys]
+    print(String(data: try! enc.encode(Config.load()), encoding: .utf8)!)
+    exit(0)
+case "-h", "--help", "help": print(usage); exit(0)
+case nil, "-v", "run": break
+default: print(usage); exit(64)
+}
+
+// Posting synthetic mouse events needs Accessibility permission.
+let trusted = CGPreflightPostEventAccess() || CGRequestPostEventAccess()
+if !trusted {
+    log("Accessibility permission missing: allow \"mousemaster\" in System Settings › Privacy & Security (Accessibility / Device Control)")
+    // Once granted, exit so launchd (KeepAlive) restarts us with the permission in effect.
+    Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { _ in
+        if CGPreflightPostEventAccess() { log("Accessibility granted; restarting"); exit(0) }
+    }
+}
+
+let config = Config.load()
+log("threshold=\(config.threshold) fine=\(config.fineSpeed)^\(config.fineCurve) max=\(config.maxSpeed)@\(config.saturation) boost^\(config.boostCurve)")
+let pointer = Pointer(config: config)
+let stick = Stick()
+stick.verbose = args.contains("-v")
+stick.onAxes = { x, y in pointer.setDeflection(x, y) }
+stick.onButton = { n, down in
+    switch n {
+    case config.buttonLightTrigger: pointer.light(down)
+    case config.buttonDeepTrigger: pointer.deep(down)
+    case config.buttonMissile: pointer.missile(down)
+    case config.buttonNudgeUp: pointer.nudge(.up, down)
+    case config.buttonNudgeRight: pointer.nudge(.right, down)
+    case config.buttonNudgeDown: pointer.nudge(.down, down)
+    case config.buttonNudgeLeft: pointer.nudge(.left, down)
+    default: break
+    }
+}
+stick.onDisconnect = { pointer.releaseAll() }
+stick.start()
+
+for sig in [SIGINT, SIGTERM] {
+    signal(sig, SIG_IGN)
+    let s = DispatchSource.makeSignalSource(signal: sig, queue: .main)
+    s.setEventHandler { pointer.releaseAll(); exit(0) }
+    s.resume()
+    signalSources.append(s)
+}
+
+CFRunLoopRun()
