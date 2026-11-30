@@ -64,8 +64,13 @@ stick.onButton = { n, down in
     default: break
     }
 }
-stick.onHat = { Keys.hat($0) }
-stick.onDisconnect = { pointer.releaseAll(); Keys.hat(nil) }
+let hat = Hat()  // unmapped for now; bind hat.onPress / hat.onRelease here later
+if stick.verbose {
+    hat.onPress = { log("hat press \($0)") }
+    hat.onRelease = { log("hat release \($0)") }
+}
+stick.onHat = { hat.set($0) }
+stick.onDisconnect = { pointer.releaseAll(); hat.set(nil) }
 stick.start()
 
 for sig in [SIGINT, SIGTERM] {
