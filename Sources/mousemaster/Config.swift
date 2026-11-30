@@ -24,7 +24,8 @@ struct Config: Codable {
     var invertX: Bool = false
     var invertY: Bool = false
 
-    /// HID button numbers (usage page 9) on the AVA Base.
+    /// HID button numbers (usage page 9) on the AVA Base with the F/A-18C Hornet grip.
+    /// Other grips may report different numbers.
     var buttonLightTrigger: Int = 1
     var buttonDeepTrigger: Int = 6
     var buttonMissile: Int = 2

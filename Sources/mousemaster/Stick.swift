@@ -2,6 +2,7 @@ import Foundation
 import IOKit.hid
 
 /// Reads the Thrustmaster AVA Base (VID 0x044F, PID 0x0415) via IOHIDManager.
+/// Button numbers in Config assume the F/A-18C Hornet grip; other grips may differ.
 /// Report: 32 buttons, hat, 8 × 16-bit axes; X/Y are 0…65535 with center 32768.
 final class Stick {
     static let vendorID = 0x044F

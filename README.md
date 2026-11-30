@@ -4,6 +4,8 @@ A macOS user-space driver that turns a Thrustmaster **AVA Base** (VID `0x044F`, 
 
 ## Mapping
 
+> **Note:** this mapping is set up for the **F/A-18C Hornet grip** on the AVA Base. Other grips may report different button numbers, so the controls may not line up. Run `mousemaster -v` to see what your grip sends and remap the `button*` keys in the config.
+
 | Input (HID button) | Action |
 |---|---|
 | Stick | Cursor: radial threshold, fine curve, accelerates to max speed at 75% deflection |
