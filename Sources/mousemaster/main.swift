@@ -48,6 +48,8 @@ stick.onButton = { n, down in
     case config.buttonLightTrigger: pointer.light(down)
     case config.buttonDeepTrigger: pointer.deep(down)
     case config.buttonMissile: pointer.missile(down)
+    case config.buttonBack: pointer.other(3, down)
+    case config.buttonForward: pointer.other(4, down)
     case config.buttonNudgeUp: pointer.nudge(.up, down)
     case config.buttonNudgeRight: pointer.nudge(.right, down)
     case config.buttonNudgeDown: pointer.nudge(.down, down)

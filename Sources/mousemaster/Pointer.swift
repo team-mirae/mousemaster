@@ -177,7 +177,20 @@ final class Pointer {
         post(down ? .rightMouseDown : .rightMouseUp, .right, clickState: 1)
     }
 
+    /// Extra buttons: CG button number 3 = mouse 4 (back), 4 = mouse 5 (forward).
+    private var otherDown: Set<Int64> = []
+    func other(_ number: Int64, _ down: Bool) {
+        guard down != otherDown.contains(number) else { return }
+        if down { otherDown.insert(number) } else { otherDown.remove(number) }
+        guard let e = CGEvent(mouseEventSource: source, mouseType: down ? .otherMouseDown : .otherMouseUp,
+                              mouseCursorPosition: currentLocation(), mouseButton: .center) else { return }
+        e.setIntegerValueField(.mouseEventButtonNumber, value: number)
+        e.setIntegerValueField(.mouseEventClickState, value: 1)
+        e.post(tap: .cghidEventTap)
+    }
+
     func releaseAll() {
+        for n in otherDown { other(n, false) }
         if leftDown { post(.leftMouseUp, .left); leftDown = false }
         if rightDown { post(.rightMouseUp, .right, clickState: 1); rightDown = false }
         vx = 0; vy = 0

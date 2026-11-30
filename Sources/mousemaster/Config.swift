@@ -23,6 +23,8 @@ struct Config: Codable {
     var buttonLightTrigger: Int = 1
     var buttonDeepTrigger: Int = 6
     var buttonMissile: Int = 2
+    var buttonBack: Int = 13     // → mouse 4
+    var buttonForward: Int = 11  // → mouse 5
     var buttonNudgeUp: Int = 15
     var buttonNudgeRight: Int = 16
     var buttonNudgeDown: Int = 17
