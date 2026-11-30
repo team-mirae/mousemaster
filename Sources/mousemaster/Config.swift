@@ -29,6 +29,7 @@ struct Config: Codable {
     var buttonDeepTrigger: Int = 6
     var buttonMissile: Int = 2
     var buttonScrollLayer: Int = 4  // hold: stick scrolls instead of moving the cursor
+    var buttonPlayPause: Int = 5    // media play/pause
     var buttonBack: Int = 13     // → mouse 4
     var buttonForward: Int = 11  // → mouse 5
     var buttonNudgeUp: Int = 15
