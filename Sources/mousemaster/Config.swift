@@ -14,6 +14,11 @@ struct Config: Codable {
     /// Steepness of the boost that fills the gap from the fine term up to maxSpeed.
     /// Higher keeps low deflections closer to the pure fine term.
     var boostCurve: Double = 5
+    /// Scroll speed as a fraction of cursor speed (same threshold and curve), in pixels/s.
+    var scrollScale: Double = 0.4
+    /// Flip scroll direction. Default (true) matches macOS natural scrolling: stick forward pushes content up.
+    var scrollInvertY: Bool = true
+    var scrollInvertX: Bool = true
     /// Motion update rate in Hz.
     var rate: Double = 240
     var invertX: Bool = false
@@ -23,6 +28,7 @@ struct Config: Codable {
     var buttonLightTrigger: Int = 1
     var buttonDeepTrigger: Int = 6
     var buttonMissile: Int = 2
+    var buttonScrollLayer: Int = 4  // hold: stick scrolls instead of moving the cursor
     var buttonBack: Int = 13     // → mouse 4
     var buttonForward: Int = 11  // → mouse 5
     var buttonNudgeUp: Int = 15

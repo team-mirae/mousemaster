@@ -61,13 +61,34 @@ final class Pointer {
         let now = DispatchTime.now().uptimeNanoseconds
         let dt = min(0.05, Double(now &- lastTick) / 1e9)
         lastTick = now
-        accX += vx * dt
-        accY += vy * dt
+        let k = scrolling ? cfg.scrollScale : 1
+        accX += vx * dt * k
+        accY += vy * dt * k
         let dx = accX.rounded(.towardZero), dy = accY.rounded(.towardZero)
         guard dx != 0 || dy != 0 else { return }
         accX -= dx; accY -= dy
+        if scrolling { scrollBy(dx, dy) } else { moveBy(dx, dy) }
+    }
 
-        moveBy(dx, dy)
+    // MARK: Scroll layer (momentary)
+
+    private var scrolling = false
+
+    func setScrollLayer(_ on: Bool) {
+        guard on != scrolling else { return }
+        scrolling = on
+        accX = 0; accY = 0
+    }
+
+    /// dx/dy are stick-space pixels: +x right, +y toward the user.
+    private func scrollBy(_ dx: Double, _ dy: Double) {
+        // Wheel convention: wheel1 > 0 scrolls up, wheel2 > 0 scrolls left.
+        let w1 = Int32(-dy * (cfg.scrollInvertY ? -1 : 1))
+        let w2 = Int32(-dx * (cfg.scrollInvertX ? -1 : 1))
+        guard w1 != 0 || w2 != 0,
+              let e = CGEvent(scrollWheelEvent2Source: source, units: .pixel, wheelCount: 2,
+                              wheel1: w1, wheel2: w2, wheel3: 0) else { return }
+        e.post(tap: .cghidEventTap)
     }
 
     private func moveBy(_ dx: Double, _ dy: Double) {
