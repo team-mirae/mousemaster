@@ -13,6 +13,7 @@ final class Stick {
     var onButton: ((Int, Bool) -> Void)?
     /// Hat switch: 0 = up, clockwise to 7 = up-left; nil = centered.
     var onHat: ((Int?) -> Void)?
+    var onConnect: (() -> Void)?
     var onDisconnect: (() -> Void)?
     var verbose = false
 
@@ -28,6 +29,7 @@ final class Stick {
         IOHIDManagerRegisterDeviceMatchingCallback(manager, { ctx, _, _, device in
             let name = IOHIDDeviceGetProperty(device, kIOHIDProductKey as CFString) as? String ?? "?"
             log("connected: \(name)")
+            Unmanaged<Stick>.fromOpaque(ctx!).takeUnretainedValue().onConnect?()
         }, ctx)
         IOHIDManagerRegisterDeviceRemovalCallback(manager, { ctx, _, _, _ in
             let me = Unmanaged<Stick>.fromOpaque(ctx!).takeUnretainedValue()

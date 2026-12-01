@@ -45,6 +45,22 @@ Restart after editing: `launchctl kickstart -k gui/$(id -u)/com.themrsung.mousem
 
 `mousemaster -v` logs every HID value, useful for finding button numbers.
 
+## App override protocol
+
+Apps that want the raw stick (games, flight sims) can take it over. Connect to the Unix socket
+`~/Library/Application Support/mousemaster/stick.sock` and exchange newline-delimited JSON:
+
+```
+→ {"type":"hello","protocol":1,"app":"myapp","override":true,"whileFrontmost":true}
+← {"type":"welcome","protocol":1,"server":"mousemaster","version":"0.2"}
+← {"type":"state","seq":1,"connected":true,"active":true,"x":0.0,"y":0.0,"buttons":[],"hat":null}
+→ {"type":"release"}   /   {"type":"claim"}
+```
+
+While an override is active, mousemaster stops mapping the stick to the cursor, clicks and keys and only streams `state` messages (on every change). With `whileFrontmost` (default) the override applies only while that app is frontmost, so switching away gives the cursor back. `release` / `claim` pause and resume it (e.g. for a pause menu); closing the socket ends it.
+
+`x`, `y` are −1…1 (+x right, +y toward you); `buttons` lists held HID button numbers; `hat` is 0 (up) clockwise to 7, or null. `active` says whether the override is in effect right now. See `Override.swift`.
+
 ## License
 
 [CC0 1.0](LICENSE): public domain.

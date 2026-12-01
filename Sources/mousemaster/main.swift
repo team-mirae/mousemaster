@@ -42,8 +42,30 @@ log("threshold=\(config.threshold) fine=\(config.fineSpeed)^\(config.fineCurve) 
 let pointer = Pointer(config: config)
 let stick = Stick()
 stick.verbose = args.contains("-v")
-stick.onAxes = { x, y in pointer.setDeflection(x, y) }
+
+// Apps can take the stick over via the override protocol (Override.swift). While an
+// override is active the stick only streams to that app; nothing is mapped to mouse or keys.
+let overrides = OverrideServer()
+var axes = (x: 0.0, y: 0.0)
+overrides.onActiveChange = { active in
+    if active {
+        // Let go of anything the stick is holding so nothing stays stuck down.
+        pointer.releaseAll()
+        for key in [Keys.up, Keys.right, Keys.down, Keys.left] { Keys.arrow(key, down: false) }
+    } else {
+        pointer.setDeflection(axes.x, axes.y)
+    }
+}
+overrides.start()
+
+stick.onAxes = { x, y in
+    axes = (x, y)
+    overrides.setAxes(x, y)
+    if !overrides.isActive { pointer.setDeflection(x, y) }
+}
 stick.onButton = { n, down in
+    overrides.setButton(n, down)
+    if overrides.isActive { return }
     switch n {
     case config.buttonLightTrigger: pointer.light(down)
     case config.buttonDeepTrigger: pointer.deep(down)
@@ -69,14 +91,18 @@ if stick.verbose {
     hat.onPress = { log("hat press \($0)") }
     hat.onRelease = { log("hat release \($0)") }
 }
-stick.onHat = { hat.set($0) }
-stick.onDisconnect = { pointer.releaseAll(); hat.set(nil) }
+stick.onHat = { value in
+    overrides.setHat(value)
+    hat.set(overrides.isActive ? nil : value)
+}
+stick.onConnect = { overrides.setConnected(true) }
+stick.onDisconnect = { pointer.releaseAll(); hat.set(nil); overrides.setConnected(false) }
 stick.start()
 
 for sig in [SIGINT, SIGTERM] {
     signal(sig, SIG_IGN)
     let s = DispatchSource.makeSignalSource(signal: sig, queue: .main)
-    s.setEventHandler { pointer.releaseAll(); exit(0) }
+    s.setEventHandler { pointer.releaseAll(); overrides.stop(); exit(0) }
     s.resume()
     signalSources.append(s)
 }

@@ -28,7 +28,7 @@ enum Installer {
                 "CFBundleDisplayName": "mousemaster",
                 "CFBundleExecutable": "mousemaster",
                 "CFBundlePackageType": "APPL",
-                "CFBundleShortVersionString": "0.1",
+                "CFBundleShortVersionString": "0.2",
                 "CFBundleVersion": "1",
                 "LSUIElement": true,
                 "LSMinimumSystemVersion": "14.0",
